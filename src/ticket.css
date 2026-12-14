@@ -1,0 +1,60 @@
+.ticket-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(330px, 38%);
+  gap: 24px;
+}
+.ticket-vista {
+  background: #eef2f6;
+  padding: 14px;
+  border-radius: 12px;
+  text-align: center;
+}
+.ticket-papel {
+  box-sizing: border-box;
+  background: white;
+  color: #111;
+  padding: 4mm;
+  font: 12px/1.4 monospace;
+  text-align: center;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ticket-papel img {
+  display: block;
+  max-width: 92%;
+  max-height: 28mm;
+  margin: 0 auto 3mm;
+}
+.ticket-papel hr {
+  border: 0;
+  border-top: 1px dashed #555;
+}
+.ticket-renglon {
+  display: flex;
+  justify-content: space-between;
+  text-align: left;
+  gap: 8px;
+}
+.ticket-renglon span:last-child {
+  white-space: nowrap;
+}
+.ticket-impresion {
+  display: none;
+}
+@media (max-width: 960px) {
+  .ticket-editor {
+    grid-template-columns: 1fr;
+  }
+}
+@media print {
+  body:has(.ticket-impresion) > *:not(.ticket-impresion) {
+    display: none !important;
+  }
+  .ticket-impresion {
+    display: block;
+    max-width: 100%;
+  }
+  @page {
+    margin: 0;
+  }
+}
