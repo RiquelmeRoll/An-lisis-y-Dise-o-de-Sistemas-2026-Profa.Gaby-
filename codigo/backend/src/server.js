@@ -9,7 +9,7 @@ app.use(express.json());
 
 // Integración pendiente con el módulo de acceso/sesión del equipo:
 // debe poblar req.usuario = { id, rol } desde la sesión verificada.
-// Solo en desarrollo se aceptan encabezados para probar MCC/MR en Visual Studio Code.
+// Solo en desarrollo se aceptan encabezados para probar MCC/MR en desarrollo local.
 app.use((req, _res, next) => {
   if (process.env.NODE_ENV !== 'production' && req.get('x-usuario-id')) {
     req.usuario = { id: Number(req.get('x-usuario-id')), rol: req.get('x-usuario-rol') ?? 'EMPLEADO' };
