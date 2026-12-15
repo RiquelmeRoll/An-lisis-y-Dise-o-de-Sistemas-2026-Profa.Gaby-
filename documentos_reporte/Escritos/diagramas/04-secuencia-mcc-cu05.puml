@@ -1,0 +1,38 @@
+@startuml
+title Diagrama de secuencia MCC-CU05 Cerrar turno (trayectoria principal, con ajuste)
+
+actor Empleado
+boundary ":VistaCorte" as Vista
+control ":ControladorCorte" as Controlador
+entity ":Turno" as Turno
+
+Empleado -> Vista : 1. pulsarCerrarTurno()
+note right of Vista
+  Botón Cerrar turno en
+  Corte de caja -> Turno activo,
+  esquina superior derecha.
+end note
+Vista -> Controlador : 2. solicitarCierre(idTurno)
+Controlador -> Turno : 3. validarCierre()
+Turno --> Controlador : sin recibos pendientes; modo con ajuste
+Controlador --> Vista : msj1 ¿Cuánto efectivo hay en caja?\n(efectivo esperado oculto)
+Empleado -> Vista : 4. capturarConteo(efectivoContado, totalTerminal)
+Vista -> Controlador : 5. registrarConteo(efectivoContado, totalTerminal)
+Controlador -> Turno : 6. calcularEfectivoEsperado()
+Controlador -> Turno : 7. calcularDiferenciaTarjeta(totalTerminal)
+Turno --> Controlador : esperado, diferencia de efectivo\ny diferencia de tarjeta
+Empleado -> Vista : 8. pulsarConfirmarCierre()
+Vista -> Controlador : 9. confirmarCierre()
+Controlador -> Turno : 10. cerrarTurno(efectivoContado, totalTerminal, autorizacion)
+Turno --> Controlador : corte de caja guardado en histórico
+Controlador --> Vista : msj5 Turno cerrado correctamente\ny corte de caja guardado en histórico
+
+note bottom
+  Métodos enumerados desde 1, sobre la flecha de llamada.
+  Retornos punteados con el texto debajo de la flecha.
+  Trayectorias alternas en fragmentos separados, renumerando desde 1:
+  sin ajuste (msj2), recibos pendientes (msj3) y
+  diferencia fuera de tolerancia (msj4, autorización del administrador).
+  Tabla de mensajes msj1-msj5 en la especificación MCC-CU05.
+end note
+@enduml

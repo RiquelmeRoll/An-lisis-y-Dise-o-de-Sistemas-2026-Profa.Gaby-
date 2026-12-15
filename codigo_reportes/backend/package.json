@@ -1,0 +1,21 @@
+{
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^5.3.0",
+    "mysql2": "^3.14.0",
+    "exceljs": "^4.4.0"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "name": "abarrotec-backend-mcc-mr",
+  "private": true,
+  "scripts": {
+    "check": "node --check src/server.js && node --check src/modulos/corte-caja/corte.routes.js && node --check src/modulos/reportes/reportes.routes.js",
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "type": "module",
+  "version": "0.1.0"
+}

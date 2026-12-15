@@ -1,0 +1,151 @@
+@startuml
+title Diagrama de clases de MCC y MR
+skinparam classAttributeIconSize 0
+
+abstract class Usuario {
+  +idUsuario: int
+  +nombre: String
+  +rol: Rol
+  +activo: boolean
+}
+class Administrador
+class EmpleadoDeConfianza
+class Empleado
+Usuario <|-- Administrador
+Usuario <|-- EmpleadoDeConfianza
+Usuario <|-- Empleado
+
+class Caja {
+  +idCaja: int
+  +nombre: String
+  +activa: boolean
+}
+
+class Turno {
+  +idTurno: int
+  +fechaInicio: DateTime
+  +fechaFin: DateTime
+  +fondoInicial: Decimal
+  +estado: EstadoTurno
+  +abrir(fondoInicial)
+  +validarCierre()
+  +calcularEfectivoEsperado()
+  +calcularDiferenciaTarjeta(totalTerminal)
+  +requiereAutorizacion(difEfectivo, difTarjeta)
+  +cerrarTurno(efectivoContado, totalTerminal, autorizacion)
+}
+note right of Turno
+  RN18: un turno abierto por caja y empleado
+  RN19: fondo inicial >= 0
+  RN21: efectivo esperado
+  RN22: conteo a ciegas
+  RN27: autorización fuera de tolerancia
+  RN30: sin recibos pendientes al cerrar
+end note
+
+class ConfiguracionCorte {
+  +modoCierre: ModoCierre
+  +toleranciaDiferencia: Decimal
+  +modoLimiteEfectivo: ModoLimite
+  +montoLimiteEfectivo: Decimal
+  +mensajeLimite: String
+  +obtenerModoCierre()
+  +obtenerTolerancia()
+  +evaluarLimite(efectivoEnCaja)
+}
+note right of ConfiguracionCorte
+  RN23: con ajuste / sin ajuste
+  RN28: límite de efectivo en caja
+end note
+
+class MovimientoEfectivo {
+  +tipo: TipoMovimiento
+  +origen: OrigenMovimiento
+  +monto: Decimal
+  +motivo: String
+  +fechaHora: DateTime
+}
+note bottom of MovimientoEfectivo
+  RN20: monto > 0 y motivo obligatorio
+end note
+
+class CorteCaja {
+  +idCorte: int
+  +tipo: TipoCorte
+  +ventasTotales: Decimal
+  +gananciaTotal: Decimal
+  +efectivoEsperado: Decimal
+  +efectivoContado: Decimal
+  +diferenciaEfectivo: Decimal
+  +diferenciaTarjeta: Decimal
+  +generarCorteDia(fecha, caja)
+  +imprimir()
+  +exportarPdf()
+}
+note right of CorteCaja
+  RN24: conciliación de tarjeta
+  RN26: corte del día sin turnos abiertos
+  RN29: corte cerrado inmutable
+end note
+
+class ReciboVenta {
+  +idRecibo: int
+  +estado: EstadoRecibo
+  +fechaHoraPago: DateTime
+  +total: Decimal
+}
+class PagoRecibo {
+  +formaPago: FormaPago
+  +monto: Decimal
+  +numeroAprobacion: String
+}
+note bottom of PagoRecibo
+  RN7: pago mixto suma el total
+  RN25: aprobación obligatoria en tarjeta
+end note
+
+class ReporteVentas {
+  +periodo: Periodo
+  +ventasTotales: Decimal
+  +numeroVentas: int
+  +reciboPromedio: Decimal
+  +generar(periodo, caja, rol)
+}
+note right of ReporteVentas
+  RN1: solo pago completado
+  RN8: intervalo válido
+  RN11: acceso por rol
+  RN13: redondeo al presentar
+  RN14: promedio sin dividir entre cero
+  RN17: devoluciones en su fecha
+end note
+
+class VentasPorCliente {
+  +consultar(orden, rol)
+  +exportar(formato, administrador)
+}
+note right of VentasPorCliente
+  RN4: solo clientes registrados
+  RN12: exportación solo administrador
+  y registro en bitácora
+end note
+
+class Bitacora {
+  +evento: String
+  +fechaHora: DateTime
+  +detalle: String
+  +registrar(evento, usuario, detalle)
+}
+
+Caja "1" -- "0..*" Turno
+Usuario "1" -- "0..*" Turno : es dueño de
+Turno "1" -- "0..*" MovimientoEfectivo
+Turno "1" -- "0..1" CorteCaja
+Turno "1" -- "0..*" ReciboVenta
+ReciboVenta "1" -- "1..*" PagoRecibo
+ConfiguracionCorte ..> Turno : gobierna el cierre
+ReporteVentas ..> ReciboVenta : agrega
+VentasPorCliente ..> ReciboVenta : agrega
+Administrador ..> ConfiguracionCorte : configura
+Usuario "1" -- "0..*" Bitacora : genera
+@enduml

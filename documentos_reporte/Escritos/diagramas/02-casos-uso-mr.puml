@@ -1,0 +1,27 @@
+@startuml
+title Casos de uso del módulo de reportes (MR)
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Empleado de confianza" as Confianza
+actor Administrador
+
+rectangle "aplicación web Abarrotec" {
+  usecase "MR-CU09\nConsultar reporte\nde ventas" as CU09
+  usecase "MR-CU10\nConsultar ventas\npor cliente" as CU10
+  usecase "MR-CU11\nExportar reporte de\nventas por cliente" as CU11
+}
+
+Confianza --> CU09
+Confianza --> CU10
+
+Administrador --> CU09
+Administrador --> CU10
+Administrador --> CU11
+
+note bottom of CU09
+  El empleado no accede al módulo de reportes (RN11).
+  El empleado de confianza consulta sin ganancia
+  y sin exportar. Sin relaciones extend.
+end note
+@enduml

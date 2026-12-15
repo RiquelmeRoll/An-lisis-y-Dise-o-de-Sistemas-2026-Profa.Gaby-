@@ -1,0 +1,50 @@
+@startuml
+title Casos de uso del módulo de corte de caja (MCC)
+left to right direction
+skinparam packageStyle rectangle
+
+actor Empleado
+actor "Empleado de confianza" as Confianza
+actor Administrador
+actor Impresora <<dispositivo>>
+
+rectangle "aplicación web Abarrotec" {
+  usecase "MCC-CU01\nAbrir turno y registrar\nfondo de caja" as CU01
+  usecase "MCC-CU02\nConsultar corte de caja" as CU02
+  usecase "MCC-CU03\nConsultar corte del día" as CU03
+  usecase "MCC-CU04\nImprimir corte de caja" as CU04
+  usecase "MCC-CU05\nCerrar turno" as CU05
+  usecase "MCC-CU06\nConfigurar corte de caja" as CU06
+  usecase "MCC-CU08\nConsultar cortes de caja\ncerrados" as CU08
+}
+
+Empleado --> CU01
+Empleado --> CU02
+Empleado --> CU04
+Empleado --> CU05
+Empleado --> CU08
+
+Confianza --> CU01
+Confianza --> CU02
+Confianza --> CU03
+Confianza --> CU04
+Confianza --> CU05
+Confianza --> CU08
+
+Administrador --> CU01
+Administrador --> CU02
+Administrador --> CU03
+Administrador --> CU04
+Administrador --> CU05
+Administrador --> CU06
+Administrador --> CU08
+
+CU04 --> Impresora
+
+note bottom of CU05
+  MCC-CU07 quedó retirado como caso de uso:
+  aplicar el límite de efectivo es RN28,
+  evaluada al cobrar o registrar efectivo.
+  Sin relaciones extend en este diagrama.
+end note
+@enduml
